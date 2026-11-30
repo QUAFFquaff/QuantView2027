@@ -1,0 +1,19 @@
+{
+  "description": "DCE annual notices, transcribed date ranges; weekends closed, no make-up weekend sessions. Not an intraday/night-session calendar.",
+  "2024": {
+    "issuer": "大连商品交易所",
+    "notice": "大商所发〔2023〕491号",
+    "published_date": "2023-12-26",
+    "source_url": "https://m.hicend.com.cn/h5/CommonArticleDetail/10937",
+    "source_kind": "海证期货转载大商所原文；非交易所直连接口",
+    "closed_ranges": [["2024-01-01", "2024-01-01"], ["2024-02-09", "2024-02-18"], ["2024-04-04", "2024-04-07"], ["2024-05-01", "2024-05-05"], ["2024-06-08", "2024-06-10"], ["2024-09-15", "2024-09-17"], ["2024-10-01", "2024-10-07"]]
+  },
+  "2025": {
+    "issuer": "大连商品交易所",
+    "notice": "大商所发〔2024〕563号",
+    "published_date": "2024-12-23",
+    "source_url": "https://oa.hicend.com.cn/h5/CommonArticleDetail/12808",
+    "source_kind": "海证期货转载大商所原文；非交易所直连接口",
+    "closed_ranges": [["2025-01-01", "2025-01-01"], ["2025-01-28", "2025-02-04"], ["2025-04-04", "2025-04-06"], ["2025-05-01", "2025-05-05"], ["2025-05-31", "2025-06-02"], ["2025-10-01", "2025-10-08"]]
+  }
+}

@@ -18,3 +18,8 @@ logs/
 /Assets/
 /data/portfolio/
 .DS_Store
+
+# Local research environments, downloaded data and generated experiment results.
+/research/.venv/
+/research/data/
+/research/results/
