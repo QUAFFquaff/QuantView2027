@@ -1,0 +1,16 @@
+name: research
+channels:
+  - https://repo.anaconda.com/pkgs/main
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - --index-url https://pypi.org/simple
+      - -r requirements.lock.txt
+variables:
+  PYTHONNOUSERSITE: "1"
+  TEMP: 'D:\conda\tmp\research'
+  TMP: 'D:\conda\tmp\research'
+  PIP_CACHE_DIR: 'D:\conda\pip_cache'
+  CONDA_PKGS_DIRS: 'D:\conda\pkgs'

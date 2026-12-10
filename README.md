@@ -134,7 +134,7 @@ PYTHONPATH=src .venv/bin/python -m quantview.cli ui --port 8517
 
 ## 开发文档
 
-本地回测实验首版位于 [research/](research/README.md)：独立 RQAlpha 环境运行生猪真实合约 MACD 入场与河南现货周涨幅过滤对照，提供逐笔交易、净值、缺数据清单和可复核报告。先从仓库根目录运行 `research\.venv\Scripts\python.exe research\run_lh.py`；首次环境与数据准备见该目录说明。现货没有可靠历史发布时间时，B 版明确待补数据。
+本地回测实验首版位于 [research/](research/README.md)：独立 Conda 环境运行 RQAlpha 生猪真实合约 MACD 入场与河南现货周涨幅过滤对照，提供逐笔交易、净值、缺数据清单和可复核报告。首次从仓库根目录运行 `.\research\setup.ps1` 在 `D:\conda\envs\research` 创建环境，之后运行 `.\research\run.ps1`，也可 `conda activate research` 后运行 `python research\run_lh.py`。环境激活后使用 D 盘缓存与临时目录；全市场数据包另用 `.\research\download_bundle.ps1` 下载到 D 盘，现有 LH 实验不需要重复下载。环境定义与数据准备见该目录说明。现货没有可靠历史发布时间时，B 版明确待补数据。
 
 - [开发设计与当前实现基线](docs/DEVELOPMENT_DESIGN.md)：架构、数据口径、现有能力与待完善项。
 - [看板、邮件与复盘设计](docs/WORKBENCH_DESIGN.md)：页面、研究快照、纪律版本、决策记录、复盘及邮件契约。

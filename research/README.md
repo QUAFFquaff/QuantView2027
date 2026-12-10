@@ -4,30 +4,82 @@
 
 首版为命令行研究实验，与 Streamlit 看板、日终采集和个人持仓独立。**当前 A 版已跑完；B 版待补可靠、带历史发布时间的河南同口径报价，尚不能回答避亏／错盈金额。** 研究命令不执行 Git 提交或推送，不连接账户、不下实盘单。
 
+后续 MA／MACD 参数与历史窗口研究，按 [LH 参数研究执行步骤](LH_PARAMETER_SEARCH_PLAN.md) 推进；该文档说明数据核验、候选网格、loss function、滚动验证和结果验收，参数搜索功能尚待实现。
+
 ## 从仓库根目录运行（Windows / Python 3.11）
 
 ```powershell
-# 首次建立独立环境；使用仓库已有 .venv 的 Python 创建，不修改它的依赖
+# 首次建立或更新 D:\conda\envs\research 环境
 .\research\setup.ps1
 
 # 本机已有历史缓存时，离线重跑两组实验
-.\research\.venv\Scripts\python.exe research\run_lh.py
+.\research\run.ps1
 
 # 新环境没有数据时，显式下载缺少的公开日线；已有缓存不覆盖
-.\research\.venv\Scripts\python.exe research\run_lh.py --fetch
+.\research\run.ps1 --fetch
 ```
 
-如 PowerShell 禁止执行脚本，可依次运行：
+本机已将 `D:\conda\envs` 加入 Conda 环境搜索目录，环境可按名称激活。其他 Windows 机器首次使用时，可先执行 `conda config --prepend envs_dirs D:\conda\envs`、`conda config --prepend pkgs_dirs D:\conda\pkgs`。配置环境目录不会自动搬迁既有环境；先在 D 盘创建并验证，再删除旧前缀。
+
+环境准备好后，在 Anaconda Prompt 或已经初始化 Conda 的 PowerShell 中运行：
 
 ```powershell
-.\.venv\Scripts\python.exe -m venv research\.venv
-.\research\.venv\Scripts\python.exe -m pip --isolated install -r research\requirements.lock.txt --index-url https://pypi.org/simple
-.\research\.venv\Scripts\python.exe research\run_lh.py --fetch
+conda activate research
+python research\run_lh.py
 ```
 
 每次写入新的 `research/results/<运行时间>/`，拒绝覆盖已有结果；`research/results/latest.json` 指向最近一次成功实验。双击该目录的 `index.html`，在浏览器本地查看，不必启动看板服务。报告包含离线 Plotly 图、静态 PNG 和 CSV；没有外部 CDN 依赖。`--output <新目录>` 可指定结果位置。
 
-依赖声明是 `requirements.txt`，本次实际安装的完整版本锁是 `requirements.lock.txt`；RQAlpha 6.5.0，Python 3.11。`setup.ps1` 使用版本锁。独立环境、公开数据缓存和生成结果已加入 Git 忽略。
+环境定义是 `environment.yml`，Conda 管理 Python 3.11 和环境生命周期，RQAlpha 6.5.0 等 Python 依赖在该环境内由 pip 按 `requirements.lock.txt` 安装；`requirements.txt` 保留直接依赖声明。Conda 包使用官方 HTTPS main channel，Python 包使用 HTTPS PyPI。这是 Conda 环境内的 pip 安装，不要求 RQAlpha 必须有 Conda 包。
+
+`setup.ps1` 支持用 `-CondaExe <完整路径>` 显式选择 Conda；默认优先用户目录的 Anaconda／Miniconda，再查 `CONDA_EXE` 和 PATH，避免继承本机旧版 Conda 4.5（没有 `conda run`）。安装和运行脚本都显式使用 `D:\conda\envs\research`，避免同名 C 盘环境被误选。首次创建环境，已有环境则按同一 YAML 更新；拒绝覆盖非 Conda 目录。安装时使用 `D:\conda\pkgs`、`D:\conda\pip_cache` 和 `D:\conda\tmp\research`，屏蔽历史 pip 镜像配置，结束恢复当前进程变量；脚本本身不修改全局 `.condarc`、base 或 PowerShell 配置。`run.ps1` 用 `conda run` 激活依赖所需 DLL 路径，不要求先 `conda init` 或手动激活。
+
+YAML 将 `PYTHONNOUSERSITE=1`、D 盘 `TEMP/TMP`、`PIP_CACHE_DIR` 和 `CONDA_PKGS_DIRS` 保存为本研究环境的激活变量；setup 在安装阶段也显式禁用用户级 Python 包，run 再用 `python -s` 固定隔离。`conda_hooks/` 同时提供 CMD／PowerShell 激活和退出脚本，由 setup 安装进研究环境，兼容不能读取 YAML 变量的旧 Conda；只恢复钩子自行改过的变量。退出 research 后恢复进入前的设置，不改变系统 TEMP。安装结束执行 `check_environment.py`，核验锁文件中的每个包都来自当前 Conda 前缀且版本一致，防止从用户 Roaming 目录借用包。直接使用解释器时也应通过 Conda 激活或 `conda run`。
+
+这是名为 `research` 的 Conda 环境，可在 `conda env list` 中按名称查看。需要交互使用时，在 Anaconda Prompt 或已经初始化 Conda 的 PowerShell 中执行 `conda activate research`，然后从仓库根目录运行 `python research\run_lh.py`；结束用 `conda deactivate`。不手动激活时仍可直接使用 `research/run.ps1`，或执行 `conda run --name research --no-capture-output python research\run_lh.py`。
+
+本机 Conda 23.5 的 PowerShell 模块与新版 PowerShell 的空参数传递存在兼容问题；若激活报 `Missing '{' in configuration statement`，可在当前终端先执行 `$global:PSNativeCommandArgumentPassing = 'Legacy'` 再激活。Anaconda Prompt 和 `research/run.ps1` 不需要此设置；不必修改全局 PowerShell 配置。
+
+VS Code 的研究解释器选择 `D:\conda\envs\research\python.exe`；也可运行 `conda run --name research python -c "import sys; print(sys.executable)"` 核对。本机两套 Conda 都通过用户 `.condarc` 的 `envs_dirs` 找到 D 盘环境。主看板仍使用根目录 `.venv`；旧的 `research/.venv` 保留作回退，原路径环境 `research/.conda` 不再作为默认入口。旧虚拟环境、公开数据缓存和生成结果都被 Git 忽略。重建时可用 `conda env remove --prefix D:\conda\envs\research` 后再执行 setup，不用 `--force` 覆盖其他目录。
+
+## LH 行情绘图与历史低点
+
+读取最近一次 LH 采集的完整历史 CSV，输出暗色交互图、PNG 和逐合约低点明细；不修改行情数据库或原回测结果：
+
+```powershell
+conda activate research
+python research\plot_lh.py --open
+
+# 指定真实合约及展示窗口（自然日）
+python research\plot_lh.py --contract LH2701 --lookback 180
+
+# 仅在需要时显式联网更新新浪 LH0 连续参考；原响应与哈希存 D 盘
+python research\plot_lh.py --fetch-reference
+```
+
+默认输入由 `research/data/lh_recent/latest.json` 指向；可用 `--input <完整历史CSV>` 替换。默认选截至日持仓量最大的实际合约，持仓量相同按成交量排序；该合约全程按自身行情绘图，不向前拼接主力。`--lookback` 只调整显示窗口，历史最低值和 MA20/60 的预热均使用全部输入历史。
+
+结果写入 `research/results/lh_market/<运行时间>/`：`index.html` 可直接浏览，`selected_contract.png` 展示价格、成交量和持仓量，`continuous_history.png` 展示连续参考全历史及近期窗口，`low_summary.csv` 和 `atl_check.json` 分列最低收盘、最低盘中、发生日期及是否严格刷新新低；`manifest.json` 保存输入、参考来源和哈希。`research/results/lh_market/latest.json` 指向最近一次绘图，不覆盖回测的 `research/results/latest.json`。
+
+单合约最低仅指本合约可得样本。判断上市以来位置另读取已归档的新浪 `LH0` 连续日线，默认离线复用；首次可用 `--fetch-reference` 获取，或 `--reference <LH0的CSV>` 指定文件。连续参考采用供应商口径，未独立核验换月、复权及完整交易日覆盖，不等于所有 LH 合约逐笔历史。参考数据按本地合约截至日截断，报告明确显示两个序列的日期和样本起点。盘中低点创新低、收盘创新低及仅并列最低分别判断，不能互相替代。
+
+## RQAlpha 数据包与磁盘位置
+
+LH 实验使用本项目的历史行情缓存，运行 `research/run.ps1` 不要求重复下载全市场 bundle。另需 RQAlpha 免费数据包时，从仓库根目录执行：
+
+```powershell
+# 仅检查解释器、临时目录和目标位置，不联网、不覆盖行情
+.\research\download_bundle.ps1 -CheckOnly
+
+# 下载／更新：临时压缩包和最终行情均在 D 盘
+.\research\download_bundle.ps1
+```
+
+该入口使用 `D:\conda\tmp\research` 下载，明确传入 `-d <仓库>\research\data\rqalpha`；RQAlpha 在其下创建 `bundle/`。本机已有完整包位于 `D:\program\QuantView2027\research\data\rqalpha\bundle`，无需为了迁移环境重新下载。已有行情目录更新前仍保留 RQAlpha 原有确认步骤。
+
+本机用户配置 `~/.rqalpha/config.yml` 的 `base.data_bundle_path` 和 `base.auto_update_bundle_path` 已指向上述 D 盘 `bundle`，因此未显式覆盖路径的 RQAlpha 回测及自动补充数据使用 D 盘。C 盘只保留这个很小的配置文件；此设置控制读取位置，不改变下面下载命令的默认参数。
+
+**不要只运行不带 `-d` 的 `rqalpha download-bundle`。** RQAlpha 6.5.0 的默认行情目录是 `~/.rqalpha/bundle`，迁移 Python 环境和 TEMP 不会改变它。手工下载时应先 `conda activate research`，再运行 `rqalpha download-bundle -d D:\program\QuantView2027\research\data\rqalpha`。`download-bundle` 的 `-d` 是 bundle 的父目录；回测命令或配置中的 `base.data_bundle_path` 应指定实际的 `...\bundle` 目录。
 
 ## 复用及数据来源
 
@@ -69,7 +121,7 @@
 | source | 同一来源及可复核资料标识；一条序列中保持一致 |
 
 ```powershell
-.\research\.venv\Scripts\python.exe research\run_lh.py --spot-csv research\data\henan_spot.csv --spot-series henan_live_hog
+.\research\run.ps1 --spot-csv research\data\henan_spot.csv --spot-series henan_live_hog
 ```
 
 仅使用 `published_at <= signal_date 15:00+08:00` 的数据；先选最近报价日，再选该日当时可见的最后一次修订，与**报价日期恰好早7个自然日**、当时已公布的同序列报价比较。不会把下一周发布的周均价倒填到上周，也不把事后修订覆盖到历史信号。报价超过7天、上周同日报价缺失均标记 missing。周度序列须保证每周同一统计周期和 quote_date 定义。
@@ -95,8 +147,10 @@
 ## 验证
 
 ```powershell
-.\research\.venv\Scripts\python.exe -m pytest research\tests -q -o cache_dir=research/data/pytest_cache
-.\research\.venv\Scripts\python.exe -m pip check
+conda run --name research --no-capture-output python -m pytest research\tests -q -o cache_dir=research/data/pytest_cache
+conda run --name research --no-capture-output python -m pip check
 ```
 
 测试的合成行情和报价只验证机制，不会写入或冒充真实实验的 B 绩效。覆盖因果 EMA、发布时间／事后修订、同口径周比较、缺数据不记避亏、节假日跨越、下一开盘、一跳成本、10日退出、重叠批次、拒单与延期、保证金不足和逐日账户对账。
+
+环境管理口径参考 [Conda 官方环境指南](https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html)与 [conda run](https://docs.conda.io/projects/conda/en/stable/commands/run.html)。

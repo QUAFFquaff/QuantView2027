@@ -1,4 +1,5 @@
 rqalpha==6.5.0
+TA-Lib==0.8.3.post1
 duckdb>=1.1
 pyyaml>=6.0
 plotly>=5.20

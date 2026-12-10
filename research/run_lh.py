@@ -1,4 +1,4 @@
-"""From repo root: research/.venv/Scripts/python.exe research/run_lh.py --fetch"""
+"""From repo root: conda run -n research python research/run_lh.py --fetch."""
 
 # ruff: noqa: E402 -- set repo source path and local matplotlib cache before imports
 from __future__ import annotations
@@ -125,6 +125,7 @@ def main():
         "research/run_lh.py",
         "research/calendar_holidays.json",
         "research/requirements.lock.txt",
+        "research/environment.yml",
     ):
         source_hashes[relative] = sha256((ROOT / relative).read_bytes())
     provenance = {
@@ -143,6 +144,9 @@ def main():
         "spot_csv_sha256": sha256(args.spot_csv.read_bytes()) if args.spot_csv else None,
         "spot_series": args.spot_series,
         "python": sys.version,
+        "python_executable": sys.executable,
+        "environment_prefix": sys.prefix,
+        "environment_manager": "conda" if (Path(sys.prefix) / "conda-meta").is_dir() else "venv",
         "calendar_notice_backups": {
             p.name: sha256(p.read_bytes())
             for p in (RESEARCH / "data/calendar").glob("*_notice.html")

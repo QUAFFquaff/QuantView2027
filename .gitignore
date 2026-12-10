@@ -21,5 +21,7 @@ logs/
 
 # Local research environments, downloaded data and generated experiment results.
 /research/.venv/
+/research/.conda/
+/research/condaenv.*.requirements.txt
 /research/data/
 /research/results/
